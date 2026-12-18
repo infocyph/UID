@@ -723,7 +723,7 @@ final class UUID
         $uuid = trim($uuid, '{}');
         $hex = str_replace('-', '', $uuid);
 
-        if (!preg_match('/^[0-9a-f]{32}$/i', $hex)) {
+        if (!preg_match('/^[0-9a-f]{32}$/iD', $hex)) {
             throw new UUIDException('Invalid UUID format');
         }
 

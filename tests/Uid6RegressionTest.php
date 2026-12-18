@@ -18,6 +18,23 @@ test('text validators reject trailing newlines', function (): void {
         ->and(TBSL::isValid(str_repeat('0', 20) . "\n"))->toBeFalse();
 });
 
+test('UUID input normalization rejects a newline left after brace or dash stripping', function (): void {
+    $uuid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    $hex = '0f8fad5bd9cb469fa16570867728950e';
+
+    foreach (['{' . $hex . "\n}", $uuid . "\n-"] as $input) {
+        foreach (['compact', 'normalize', 'toBytes'] as $method) {
+            expect(fn(): string => UUID::$method($input))
+                ->toThrow(\Infocyph\UID\Exceptions\UUIDException::class, 'Invalid UUID format');
+        }
+    }
+
+    expect(UUID::compact($uuid . "\n"))->toBe($hex)
+        ->and(UUID::compact('{' . strtoupper($uuid) . '}'))->toBe($hex)
+        ->and(UUID::compact(' urn:uuid:' . $uuid . "\n"))->toBe($hex)
+        ->and(UUID::normalize($hex . "\r\n"))->toBe($uuid);
+});
+
 test('mixed comparator order is transitive', function (): void {
     expect(IdComparator::sort(['1a', '10', '2']))->toBe(['2', '10', '1a'])
         ->and(IdComparator::compare('2', '10'))->toBeLessThan(0)
